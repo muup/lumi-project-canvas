@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+*.local
+*.log
+desktop.ini
+.DS_Store
+Thumbs.db

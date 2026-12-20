@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LumiProject - Interactive Projection Canvas & Presenter Suite</title>
+  <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+        </svg>
+        <span>LumiProject Canvas</span>
+      </div>
+
+      <div class="nav-actions">
+        <div class="badge-status">
+          <span class="status-dot disconnected" id="statusDot"></span>
+          <span id="statusText">Projector Window Standby</span>
+        </div>
+
+        <button class="btn-action btn-primary" id="btnLaunchProjector">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          Open Projector View (P)
+        </button>
+
+        <button class="btn-action btn-secondary" id="btnKeystoneModal" title="Keystone & Color Calibration">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+          </svg>
+          Keystone & Display
+        </button>
+
+        <button class="btn-action btn-secondary" id="btnHelpModal" title="Keyboard Shortcuts">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Canvas & Drawing Area -->
+    <main class="canvas-wrapper">
+      <video id="bgVideo" autoplay playsinline muted></video>
+      <canvas id="mainCanvas"></canvas>
+      <canvas id="overlayCanvas"></canvas>
+
+      <!-- Floating Tool Dock (Left) -->
+      <aside class="toolbar-floating">
+        <div class="tool-group">
+          <button class="btn-tool active" data-tool="pen" data-tooltip="Smooth Pen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="brush" data-tooltip="Calligraphy Brush">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 11l-5-5L3 16v5h5l10-10z"></path>
+              <path d="M14 6l5 5"></path>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="highlighter" data-tooltip="Neon Highlighter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l-6 6v3h3l6-6m-3-3l3-3 6 6-3 3m-6-6l6-6 3 3-6 6"></path>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="glow" data-tooltip="Glow Pen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="magic" data-tooltip="Vanishing Ink (M)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"></path>
+              <polygon points="18 2 22 6 12 16 8 16 8 12 18 2"></polygon>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="laser" data-tooltip="Laser Pointer (L)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 2v4m0 12v4M2 12h4m12 0h4"></path>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="spotlight" data-tooltip="Spotlight Focus (S)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="btn-tool" data-tool="line" data-tooltip="Line">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="19" x2="19" y2="5"></line>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="arrow" data-tooltip="Arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="rect" data-tooltip="Rectangle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="circle" data-tooltip="Circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+          </button>
+
+          <button class="btn-tool" data-tool="star" data-tooltip="Star">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="btn-tool" data-tool="eraser" data-tooltip="Eraser (E)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 20H7L3 16C2.5 15.5 2.5 14.5 3 14L13 4C13.5 3.5 14.5 3.5 15 4L21 10C21.5 10.5 21.5 11.5 21 12L14 19"></path>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- AV Control Dock (Top Right) -->
+      <aside class="av-dock">
+        <button class="btn-action btn-secondary" id="btnFreeze" title="Freeze frame on projector screen">
+          🧊 Freeze (F)
+        </button>
+
+        <button class="btn-action btn-secondary" id="btnBlackout" title="Mute projector with pitch black screen">
+          ⬛ Blackout (B)
+        </button>
+
+        <button class="btn-action btn-secondary" id="btnWhiteout" title="Mute projector with white screen">
+          ⬜ Whiteout (W)
+        </button>
+      </aside>
+
+      <!-- Bottom Dock: Color Swatches & Drawing Settings -->
+      <footer class="bottom-dock">
+        <div class="color-picker-group">
+          <div class="color-swatch active" data-color="#3b82f6" title="Blue"></div>
+          <div class="color-swatch" data-color="#8b5cf6" title="Purple"></div>
+          <div class="color-swatch" data-color="#ec4899" title="Pink"></div>
+          <div class="color-swatch" data-color="#10b981" title="Emerald"></div>
+          <div class="color-swatch" data-color="#f59e0b" title="Yellow"></div>
+          <div class="color-swatch" data-color="#ffffff" title="White"></div>
+          <div class="color-swatch" data-color="#ef4444" title="Red"></div>
+          <div class="color-swatch" data-color="#06b6d4" title="Cyan"></div>
+          <input type="color" id="customColorPicker" class="custom-color-input" value="#3b82f6" title="Custom Color">
+        </div>
+
+        <div class="slider-group">
+          <span>Width</span>
+          <input type="range" id="strokeWidthSlider" min="1" max="40" value="4">
+        </div>
+
+        <div class="slider-group">
+          <span>Canvas</span>
+          <select id="bgSelect" style="background: rgba(255,255,255,0.08); color: white; border: 1px solid var(--panel-border); padding: 5px 10px; border-radius: 6px;">
+            <option value="dark-grid">Dark Grid</option>
+            <option value="black">Pitch Black</option>
+            <option value="whiteboard">Whiteboard</option>
+            <option value="chalkboard">Chalkboard</option>
+            <option value="blueprint">Blueprint</option>
+            <option value="dot-grid">Dot Grid</option>
+            <option value="isometric">Isometric Grid</option>
+            <option value="camera">📹 Live Camera / Doc Cam</option>
+          </select>
+        </div>
+
+        <label class="btn-action btn-secondary" style="cursor: pointer;" title="Upload Slide or Background Image">
+          📷 Image
+          <input type="file" id="imageUploadInput" accept="image/*" style="display: none;">
+        </label>
+
+        <div style="height: 20px; width: 1px; background: var(--panel-border);"></div>
+
+        <button class="btn-action btn-secondary" id="btnUndo" title="Undo (Ctrl+Z)">↩️</button>
+        <button class="btn-action btn-secondary" id="btnRedo" title="Redo (Ctrl+Y)">↪️</button>
+        <button class="btn-action btn-danger" id="btnClear" title="Clear Canvas">🗑️ Clear</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Keystone Correction & Display Calibration Modal -->
+  <div class="modal-overlay" id="keystoneModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Projector Keystone & Display Calibration</h3>
+        <button class="close-btn" id="closeKeystoneModal">&times;</button>
+      </div>
+      
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Adjust 4-corner perspective distortion to match angled projection screens, curved walls, or off-center projectors.
+        </p>
+
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-action btn-primary" id="btnToggleKeystoneHandles">
+            🎯 Toggle On-Screen Corner Tuning Handles
+          </button>
+          <button class="btn-action btn-secondary" id="btnResetKeystone">
+            🔄 Reset Corners
+          </button>
+        </div>
+
+        <hr style="border-color: var(--panel-border); margin: 8px 0;">
+
+        <h4>Color & Contrast Calibration</h4>
+        
+        <div class="slider-group" style="justify-content: space-between;">
+          <span>Brightness</span>
+          <input type="range" id="sliderBrightness" min="50" max="200" value="100">
+        </div>
+
+        <div class="slider-group" style="justify-content: space-between;">
+          <span>Contrast</span>
+          <input type="range" id="sliderContrast" min="50" max="200" value="100">
+        </div>
+
+        <div class="slider-group" style="justify-content: space-between;">
+          <span>Gamma</span>
+          <input type="range" id="sliderGamma" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer;">
+          <input type="checkbox" id="chkInvertColors">
+          Invert Colors (High-contrast presentation mode for dark rooms)
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Keyboard Shortcuts Modal -->
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Keyboard Shortcuts Cheatsheet</h3>
+        <button class="close-btn" id="closeHelpModal">&times;</button>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+        <tr style="border-bottom: 1px solid var(--panel-border);">
+          <td style="padding: 8px; font-weight: bold; color: var(--accent-blue);">Key</td>
+          <td style="padding: 8px;">Action</td>
+        </tr>
+        <tr><td style="padding: 8px;"><code>P</code></td><td>Launch / Focus Projector View</td></tr>
+        <tr><td style="padding: 8px;"><code>F</code></td><td>Toggle Freeze Frame (Lock Projector Output)</td></tr>
+        <tr><td style="padding: 8px;"><code>B</code></td><td>Toggle Blackout (Mute Projector to Pitch Black)</td></tr>
+        <tr><td style="padding: 8px;"><code>W</code></td><td>Toggle Whiteout (Mute Projector to White)</td></tr>
+        <tr><td style="padding: 8px;"><code>L</code></td><td>Switch to Laser Pointer Tool</td></tr>
+        <tr><td style="padding: 8px;"><code>S</code></td><td>Toggle Spotlight Focus Beam</td></tr>
+        <tr><td style="padding: 8px;"><code>M</code></td><td>Switch to Magic / Vanishing Ink</td></tr>
+        <tr><td style="padding: 8px;"><code>E</code></td><td>Switch to Eraser</td></tr>
+        <tr><td style="padding: 8px;"><code>Ctrl + Z</code></td><td>Undo Stroke</td></tr>
+        <tr><td style="padding: 8px;"><code>Ctrl + Y</code></td><td>Redo Stroke</td></tr>
+        <tr><td style="padding: 8px;"><code>?</code></td><td>Toggle Shortcuts Menu</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="/src/js/operator.js"></script>
+</body>
+</html>

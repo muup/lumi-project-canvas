@@ -1,0 +1,117 @@
+/* Projector Window Specific CSS */
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #000000;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#projectorContainer {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  transform-origin: 0 0;
+  transition: transform 0.05s linear;
+}
+
+#projectorCanvas, #projectorOverlayCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#projectorOverlayCanvas {
+  pointer-events: none;
+}
+
+#projectorVideo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+/* AV Blackout / Whiteout Layer */
+#avMuteLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#avMuteLayer.blackout {
+  background-color: #000000;
+  opacity: 1;
+}
+
+#avMuteLayer.whiteout {
+  background-color: #ffffff;
+  opacity: 1;
+}
+
+/* Freeze Frame Indicator */
+#freezeBadge {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: rgba(245, 158, 11, 0.9);
+  color: #000000;
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 16px;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 900;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#freezeBadge.visible {
+  opacity: 1;
+}
+
+/* Draggable Keystone Corner Handles (Shown during calibration mode) */
+.keystone-handle {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background: rgba(59, 130, 246, 0.85);
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: move;
+  z-index: 2000;
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.keystone-handle:active {
+  background: #ec4899;
+  box-shadow: 0 0 20px #ec4899;
+}

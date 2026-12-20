@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LumiProject - Projector Output Display</title>
+  <link rel="stylesheet" href="/src/styles/projector.css">
+</head>
+<body>
+  <div id="projectorContainer">
+    <video id="projectorVideo" autoplay playsinline muted></video>
+    <canvas id="projectorCanvas"></canvas>
+    <canvas id="projectorOverlayCanvas"></canvas>
+  </div>
+
+  <!-- Freeze Frame Badge Indicator -->
+  <div id="freezeBadge">
+    <span>🧊</span>
+    <span>PROJECTOR FROZEN</span>
+  </div>
+
+  <!-- AV Mute Layer (Blackout / Whiteout) -->
+  <div id="avMuteLayer"></div>
+
+  <script type="module" src="/src/js/projector.js"></script>
+</body>
+</html>
